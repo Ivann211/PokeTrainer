@@ -21,8 +21,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.poketrainer.ui.UiState
@@ -53,19 +59,71 @@ fun PokemonListScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
-            /* Faltan unos Composables
+
+            /* Con todo esto, PokemonListScreen reacciona al estado q recibe del view model aaa
+               aa, wtf, por qué los comentarios son verdes */
+
+            /*
+            Loading pues es cargando
+            Error muestra error y botón de reintentar que llama ViewModel.load()
+            Succes sin pokemon muestra q no tiene pokemons
+            Succes con pokemon muestra sus datos, y cuando tocas una fia llama onPokemonClick con su ID
+            */
             when (val s = state) {
                 UiState.Loading -> LoadingView()
-                is UiState.Error -> ErrorView(s.message, onRetry = viewModel::load)
-                is UiState.Success ->
-                    if (s.data.isEmpty()) EmptyView("Aún no has capturado ningún Pokémon")
-                    else LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(s.data, key = { it.id }) { pokemon ->
-                            PokemonCard(pokemon, onClick = { onPokemonClick(pokemon.id) })
+                is UiState.Error -> ErrorView(
+                    message = s.message,
+                    onRetry = viewModel::load
+                )
+                is UiState.Success -> {
+                    if (s.data.isEmpty()) {
+                        Text(
+                            text = "Aún no has capturado ningún Pokémon",
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(s.data, key = { it.id }) { pokemon ->
+                                Text(
+                                    text = "${pokemon.nombre} · ${pokemon.tipo} · Nv. ${pokemon.nivel}",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onPokemonClick(pokemon.id) }
+                                        .padding(12.dp)
+                                )
+                            }
                         }
                     }
+                }
             }
-            */
+        }
+    }
+}
+
+@Composable
+private fun LoadingView() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator()
+    }
+}
+
+@Composable
+private fun ErrorView(message: String, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(message)
+        Button(onClick = onRetry) {
+            Text("Reintentar")
         }
     }
 }
