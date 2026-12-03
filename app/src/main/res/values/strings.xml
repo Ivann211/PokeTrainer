@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">PokeTrainer</string>
+
+    <string name="nav_team">Mi equipo</string>
+    <string name="nav_trainers">Entrenadores</string>
+    <string name="nav_profile">Perfil</string>
 </resources>
