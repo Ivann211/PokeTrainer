@@ -35,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.poketrainer.data.remote.dto.TrainerDto
+import com.example.poketrainer.ui.ProfileUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
