@@ -19,6 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.poketrainer.R
 
 @Composable
 fun EmptyView(
@@ -45,14 +47,14 @@ fun EmptyView(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Aún no has capturado ningún Pokémon",
+            text = stringResource(R.string.team_empty),
             style = MaterialTheme.typography.bodyLarge
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(onClick = onAddClick) {
-            Text("Capturar mi primer Pokémon")
+            Text(stringResource(R.string.team_empty_action))
         }
     }
 }

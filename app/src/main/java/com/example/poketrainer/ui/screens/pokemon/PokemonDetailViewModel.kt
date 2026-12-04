@@ -6,10 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.poketrainer.data.ApiResult
 import com.example.poketrainer.data.local.TokenManager
 import com.example.poketrainer.data.repository.PokemonRepository
+import com.example.poketrainer.data.repository.PokemonChange
 import com.example.poketrainer.ui.PokemonDetailUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -21,9 +24,19 @@ class PokemonDetailViewModel(
 
     private val _uiState = MutableStateFlow(PokemonDetailUiState())
     val uiState: StateFlow<PokemonDetailUiState> = _uiState.asStateFlow()
+    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val messages = _messages.asSharedFlow()
 
     init {
         loadPokemon()
+        viewModelScope.launch {
+            pokemonRepository.changes.collect { change ->
+                if (change == PokemonChange.Saved) {
+                    _messages.emit("Cambios guardados")
+                    loadPokemon()
+                }
+            }
+        }
     }
 
     fun loadPokemon() {

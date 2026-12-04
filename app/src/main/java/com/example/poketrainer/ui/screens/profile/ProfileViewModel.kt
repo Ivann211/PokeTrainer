@@ -8,6 +8,7 @@ import com.example.poketrainer.data.local.TokenManager
 import com.example.poketrainer.data.remote.dto.TrainerDto
 import com.example.poketrainer.data.remote.dto.UpdateTrainerRequest
 import com.example.poketrainer.data.repository.TrainerRepository
+import com.example.poketrainer.data.repository.AuthRepository
 import com.example.poketrainer.ui.ProfileUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +18,8 @@ import kotlinx.coroutines.launch
 
 class ProfileViewModel(
     private val trainerRepository: TrainerRepository,
-    private val tokenManager: TokenManager
+    private val tokenManager: TokenManager,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -143,6 +145,7 @@ class ProfileViewModel(
 
     fun logout() {
         viewModelScope.launch {
+            runCatching { authRepository.logout() }
             runCatching { tokenManager.clear() }
 
             _uiState.value = _uiState.value.copy(sessionClosed = true)
@@ -179,13 +182,14 @@ class ProfileViewModel(
     companion object {
         fun factory(
             repository: TrainerRepository,
-            tokenManager: TokenManager
+            tokenManager: TokenManager,
+            authRepository: AuthRepository
         ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
                     if (modelClass.isAssignableFrom(ProfileViewModel::class.java)) {
-                        return ProfileViewModel(repository, tokenManager) as T
+                        return ProfileViewModel(repository, tokenManager, authRepository) as T
                     }
                     throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
                 }

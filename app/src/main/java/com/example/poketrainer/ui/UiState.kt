@@ -26,7 +26,10 @@ data class PokemonFormUiState(
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
     val fieldErrors: Map<String, String> = emptyMap(),
-    val hasChanges: Boolean = false
+    val hasChanges: Boolean = false,
+    val savedPokemonId: Int? = null,
+    val savedPokemonName: String = "",
+    val typeUpdated: Boolean = false
 )
 
 data class TrainersUiState(
@@ -36,7 +39,8 @@ data class TrainersUiState(
     val errorMessage: String? = null,
     val currentPage: Int = 1,
     val lastPage: Int = 1,
-    val query: String = ""
+    val query: String = "",
+    val isLoadingMore: Boolean = false
 )
 
 data class TrainerDetailUiState(

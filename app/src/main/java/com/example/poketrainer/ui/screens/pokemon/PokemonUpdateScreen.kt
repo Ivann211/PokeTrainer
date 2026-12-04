@@ -1,4 +1,4 @@
-package com.example.poketrainer.ui.pokemon
+package com.example.poketrainer.ui.screens.pokemon
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +21,12 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +35,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
+import com.example.poketrainer.R
 import com.example.poketrainer.ui.PokemonFormUiState
+import com.example.poketrainer.ui.components.LevelBadge
+import com.example.poketrainer.ui.components.PokemonSprite
+import com.example.poketrainer.ui.components.TypeChip
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,11 +70,9 @@ fun PokemonUpdateScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Editar Pokémon") },
+                title = { Text(stringResource(R.string.pokemon_update_title)) },
                 navigationIcon = {
-                    TextButton(onClick = ::requestBack) {
-                        Text("Cerrar")
-                    }
+                    IconButton(onClick = ::requestBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Cerrar") }
                 }
             )
         }
@@ -95,15 +105,28 @@ fun PokemonUpdateScreen(
                         )
                     }
 
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            PokemonSprite(state.original?.sprite_url, Modifier.weight(1f))
+                            Column(Modifier.weight(2f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(state.nombre, style = MaterialTheme.typography.titleLarge)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { state.tipo.split(",").map(String::trim).filter(String::isNotBlank).forEach { TypeChip(it) } }
+                                LevelBadge(state.nivel)
+                            }
+                        }
+                    }
+
                     OutlinedTextField(
                         value = state.nombre,
                         onValueChange = onNombreChange,
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Nombre") },
+                        label = { Text(stringResource(R.string.common_name)) },
                         singleLine = true,
                         isError = state.fieldErrors.containsKey("nombre"),
                         supportingText = {
-                            state.fieldErrors["nombre"]?.let { Text(it) }
+                            val error = state.fieldErrors["nombre"]
+                            if (error != null) Text(error)
+                            else if (state.original?.nombre != state.nombre) Text(stringResource(R.string.pokemon_modified))
                         }
                     )
 
@@ -111,15 +134,18 @@ fun PokemonUpdateScreen(
                         value = state.tipo,
                         onValueChange = onTipoChange,
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Tipo") },
+                        label = { Text(stringResource(R.string.pokemon_type)) },
                         singleLine = true,
                         isError = state.fieldErrors.containsKey("tipo"),
                         supportingText = {
-                            state.fieldErrors["tipo"]?.let { Text(it) }
+                            val error = state.fieldErrors["tipo"]
+                            if (error != null) Text(error)
+                            else if (state.original?.tipo != state.tipo) Text(stringResource(R.string.pokemon_modified))
                         }
                     )
 
-                    Text("Nivel: ${state.original?.nivel ?: state.nivel}")
+                    Text(stringResource(R.string.pokemon_level_change, state.original?.nivel ?: state.nivel, state.nivel))
+                    LevelBadge(state.nivel)
 
                     Slider(
                         value = state.nivel.toFloat(),
@@ -136,21 +162,22 @@ fun PokemonUpdateScreen(
                         OutlinedButton(
                             onClick = { onNivelChange(state.nivel - 1) },
                             enabled = state.nivel > 1
-                        ) { Text("−1") }
+                        ) { Text(stringResource(R.string.pokemon_level_down_one)) }
 
                         OutlinedButton(
                             onClick = { onNivelChange(state.nivel + 1) },
                             enabled = state.nivel < 100
-                        ) { Text("+1") }
+                        ) { Text(stringResource(R.string.pokemon_level_up_one)) }
 
                         OutlinedButton(
                             onClick = { onNivelChange(state.nivel + 5) },
                             enabled = state.nivel <= 95
-                        ) { Text("+5") }
+                        ) { Text(stringResource(R.string.pokemon_level_up_five)) }
                     }
 
                     if (state.hasChanges) {
-                        Text("Hay cambios sin guardar.")
+                        val changes = listOf(state.original?.nombre != state.nombre, state.original?.tipo != state.tipo, state.original?.nivel != state.nivel).count { it }
+                        Text(stringResource(R.string.pokemon_unsaved_changes, changes))
                     }
 
                     Button(
@@ -158,7 +185,7 @@ fun PokemonUpdateScreen(
                         enabled = state.hasChanges && !state.isSaving,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (state.isSaving) "Guardando…" else "Guardar cambios")
+                        Text(stringResource(if (state.isSaving) R.string.common_saving else R.string.common_save_changes))
                     }
                 }
             }
@@ -168,8 +195,8 @@ fun PokemonUpdateScreen(
     if (showDiscardDialog) {
         AlertDialog(
             onDismissRequest = { showDiscardDialog = false },
-            title = { Text("¿Descartar cambios?") },
-            text = { Text("Perderás los cambios que no hayas guardado.") },
+            title = { Text(stringResource(R.string.pokemon_discard_title)) },
+            text = { Text(stringResource(R.string.pokemon_discard_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -177,14 +204,20 @@ fun PokemonUpdateScreen(
                         onBack()
                     }
                 ) {
-                    Text("Descartar")
+                    Text(stringResource(R.string.pokemon_discard))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDiscardDialog = false }) {
-                    Text("Seguir editando")
+                    Text(stringResource(R.string.pokemon_keep_editing))
                 }
             }
         )
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PokemonUpdateScreenPreview() {
+    PokemonUpdateScreen(PokemonFormUiState(nombre = "Pikachu", tipo = "electric", nivel = 16, hasChanges = true), {}, {}, {}, {}, {})
 }

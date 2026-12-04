@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.compose.PokeTrainerTheme
+import com.example.poketrainer.ui.theme.PokeTrainerTheme
 import com.example.poketrainer.ui.navigation.PokeTrainerNavigation
 
 class MainActivity : ComponentActivity() {

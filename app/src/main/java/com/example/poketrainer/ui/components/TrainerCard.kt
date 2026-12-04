@@ -16,6 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.poketrainer.R
 import com.example.poketrainer.data.remote.dto.TrainerDto
 
 @Composable
@@ -81,7 +83,7 @@ fun TrainerCard(
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
-                                text = "Tú",
+                                text = stringResource(R.string.trainer_current),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(
@@ -94,7 +96,7 @@ fun TrainerCard(
                 }
 
                 Text(
-                    text = "${trainer.region} · $totalCount Pokémon",
+                    text = stringResource(R.string.trainer_count, trainer.region, totalCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -113,7 +115,7 @@ fun TrainerCard(
 
                         if (extraCount > 0) {
                             Text(
-                                text = "+$extraCount",
+                                text = stringResource(R.string.trainer_extra_count, extraCount),
                                 style = MaterialTheme.typography.labelMedium
                             )
                         }

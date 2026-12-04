@@ -2,6 +2,7 @@
 package com.example.poketrainer.ui.screens.auth
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.poketrainer.data.ApiResult
 import com.example.poketrainer.data.repository.AuthRepository
@@ -147,5 +148,15 @@ class RegisterViewModel(
             errorMessage = null,
             fieldErrors = _uiState.value.fieldErrors - field
         )
+    }
+
+    companion object {
+        fun factory(repository: AuthRepository): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    if (modelClass.isAssignableFrom(RegisterViewModel::class.java)) RegisterViewModel(repository) as T
+                    else throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
+            }
     }
 }

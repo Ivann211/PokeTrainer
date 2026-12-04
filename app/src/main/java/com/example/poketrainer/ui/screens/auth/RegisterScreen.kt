@@ -20,6 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
+import com.example.poketrainer.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.poketrainer.ui.components.PasswordField
 import com.example.poketrainer.ui.components.RegionDropdown
@@ -43,14 +46,14 @@ fun RegisterScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Crear cuenta",
+            text = stringResource(R.string.register_title),
             style = MaterialTheme.typography.headlineMedium
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Únete a PokéTrainer",
+            text = stringResource(R.string.register_subtitle),
             style = MaterialTheme.typography.bodyMedium
         )
 
@@ -60,7 +63,7 @@ fun RegisterScreen(
             value = state.name,
             onValueChange = onNameChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Nombre") },
+            label = { Text(stringResource(R.string.common_name)) },
             singleLine = true,
             isError = state.fieldErrors.containsKey("name"),
             supportingText = {
@@ -76,7 +79,7 @@ fun RegisterScreen(
             value = state.email,
             onValueChange = onEmailChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Correo electrónico") },
+            label = { Text(stringResource(R.string.common_email)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email
@@ -94,7 +97,7 @@ fun RegisterScreen(
         PasswordField(
             value = state.password,
             onValueChange = onPasswordChange,
-            label = "Contraseña",
+            label = stringResource(R.string.common_password),
             errorMessage = state.fieldErrors["password"]
         )
 
@@ -103,7 +106,7 @@ fun RegisterScreen(
         PasswordField(
             value = state.passwordConfirmation,
             onValueChange = onPasswordConfirmationChange,
-            label = "Confirmar contraseña",
+            label = stringResource(R.string.register_confirm_password),
             errorMessage = state.fieldErrors["password_confirmation"]
         )
 
@@ -131,8 +134,8 @@ fun RegisterScreen(
             enabled = !state.isLoading
         ) {
             Text(
-                if (state.isLoading) "Registrando..."
-                else "Crear cuenta"
+                if (state.isLoading) stringResource(R.string.register_loading)
+                else stringResource(R.string.register_title)
             )
         }
 
@@ -142,7 +145,7 @@ fun RegisterScreen(
             onClick = onLoginClick,
             enabled = !state.isLoading
         ) {
-            Text("¿Ya tienes cuenta? Inicia sesión")
+            Text(stringResource(R.string.register_login_prompt))
         }
     }
 }
@@ -172,4 +175,10 @@ fun RegisterRoute(
         onRegisterClick = viewModel::register,
         onLoginClick = onLoginClick
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RegisterScreenPreview() {
+    RegisterScreen(RegisterUiState(), {}, {}, {}, {}, {}, {}, {})
 }

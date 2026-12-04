@@ -32,10 +32,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
+import com.example.poketrainer.R
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.poketrainer.data.remote.dto.TrainerDto
 import com.example.poketrainer.ui.ProfileUiState
+import com.example.poketrainer.ui.components.RegionDropdown
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,10 +63,10 @@ fun ProfileScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Mi perfil") },
+                title = { Text(stringResource(R.string.profile_title)) },
                 actions = {
                     TextButton(onClick = { showLogoutDialog = true }) {
-                        Text("Cerrar sesión")
+                        Text(stringResource(R.string.profile_logout))
                     }
                 }
             )
@@ -85,19 +88,19 @@ fun ProfileScreen(
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text("¿Cerrar sesión?") },
-            text = { Text("Tendrás que iniciar sesión de nuevo para continuar.") },
+            title = { Text(stringResource(R.string.profile_logout_title)) },
+            text = { Text(stringResource(R.string.profile_logout_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         showLogoutDialog = false
                         onLogout()
                     }
-                ) { Text("Cerrar sesión") }
+                ) { Text(stringResource(R.string.profile_logout)) }
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutDialog = false }) {
-                    Text("Cancelar")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -109,15 +112,15 @@ fun ProfileScreen(
                 showDeleteDialog = false
                 deleteConfirmation = ""
             },
-            title = { Text("Eliminar cuenta") },
+            title = { Text(stringResource(R.string.profile_delete_title)) },
             text = {
                 Column {
-                    Text("Esta acción eliminará tu cuenta y tus Pokémon.")
+                    Text(stringResource(R.string.profile_delete_message))
                     Spacer(Modifier.height(12.dp))
                     OutlinedTextField(
                         value = deleteConfirmation,
                         onValueChange = { deleteConfirmation = it },
-                        label = { Text("Escribe ELIMINAR") },
+                        label = { Text(stringResource(R.string.profile_delete_hint)) },
                         singleLine = true
                     )
                 }
@@ -131,7 +134,7 @@ fun ProfileScreen(
                         onDeleteAccount()
                     }
                 ) {
-                    Text("Eliminar cuenta")
+                    Text(stringResource(R.string.profile_delete_title))
                 }
             },
             dismissButton = {
@@ -140,7 +143,7 @@ fun ProfileScreen(
                         showDeleteDialog = false
                         deleteConfirmation = ""
                     }
-                ) { Text("Cancelar") }
+                ) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }
@@ -193,7 +196,7 @@ private fun ProfileContent(
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(
-                text = "${state.trainer?.pokemon_count ?: 0} Pokémon",
+                text = stringResource(R.string.trainer_count_only, state.trainer?.pokemon_count ?: 0),
                 style = MaterialTheme.typography.bodySmall
             )
         }
@@ -209,7 +212,7 @@ private fun ProfileContent(
             value = state.name,
             onValueChange = onNameChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Nombre") },
+            label = { Text(stringResource(R.string.common_name)) },
             singleLine = true,
             isError = state.fieldErrors.containsKey("name"),
             supportingText = {
@@ -221,7 +224,7 @@ private fun ProfileContent(
             value = state.email,
             onValueChange = onEmailChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Correo electrónico") },
+            label = { Text(stringResource(R.string.common_email)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             isError = state.fieldErrors.containsKey("email"),
@@ -230,27 +233,21 @@ private fun ProfileContent(
             }
         )
 
-        OutlinedTextField(
-            value = state.region,
-            onValueChange = onRegionChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Región") },
-            singleLine = true
-        )
+        RegionDropdown(selectedRegion = state.region, onRegionSelected = onRegionChange)
 
         Button(
             onClick = onSave,
             enabled = hasChanges && !state.isSaving,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(if (state.isSaving) "Guardando…" else "Guardar cambios")
+            Text(stringResource(if (state.isSaving) R.string.common_saving else R.string.common_save_changes))
         }
 
         OutlinedButton(
             onClick = onLogoutClick,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Cerrar sesión")
+            Text(stringResource(R.string.profile_logout))
         }
 
         OutlinedCard(
@@ -261,14 +258,14 @@ private fun ProfileContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "Zona de peligro",
+                    text = stringResource(R.string.profile_danger_zone),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.error
                 )
-                Text("Eliminar la cuenta también eliminará tus Pokémon.")
+                Text(stringResource(R.string.profile_delete_warning))
                 TextButton(onClick = onDeleteClick) {
                     Text(
-                        "Eliminar mi cuenta",
+                        stringResource(R.string.profile_delete_action),
                         color = MaterialTheme.colorScheme.error
                     )
                 }
@@ -294,7 +291,7 @@ fun ProfileRoute(
     )
 }
 
-/*@Preview(showBackground = true)
+@Preview(showBackground = true)
 @Composable
 private fun ProfileScreenPreview() {
     val trainer = TrainerDto(
@@ -319,4 +316,4 @@ private fun ProfileScreenPreview() {
         onLogout = {},
         onDeleteAccount = {}
     )
-}*/
+}

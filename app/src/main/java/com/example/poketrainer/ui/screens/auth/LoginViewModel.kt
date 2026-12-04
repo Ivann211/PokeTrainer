@@ -1,6 +1,7 @@
 package com.example.poketrainer.ui.screens.auth
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.poketrainer.data.ApiResult
 import com.example.poketrainer.data.repository.AuthRepository
@@ -77,7 +78,7 @@ class LoginViewModel(
                 is ApiResult.Error -> {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        errorMessage = result.message,
+                        errorMessage = if (result.code == 401) "Las credenciales proporcionadas son incorrectas." else result.message,
                         fieldErrors = result.fieldErrors.mapValues {
                             it.value.firstOrNull().orEmpty()
                         }
@@ -112,5 +113,15 @@ class LoginViewModel(
         }
 
         return errors
+    }
+
+    companion object {
+        fun factory(repository: AuthRepository): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    if (modelClass.isAssignableFrom(LoginViewModel::class.java)) LoginViewModel(repository) as T
+                    else throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
+            }
     }
 }
