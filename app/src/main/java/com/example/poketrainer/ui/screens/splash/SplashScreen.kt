@@ -11,6 +11,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
+import com.example.poketrainer.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
@@ -21,7 +24,7 @@ fun SplashScreen() {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "PokéTrainer",
+            text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.headlineLarge
         )
 
@@ -47,3 +50,7 @@ fun SplashRoute(
 
     SplashScreen()
 }
+
+@Preview(showBackground = true)
+@Composable
+private fun SplashScreenPreview() { SplashScreen() }

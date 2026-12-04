@@ -14,6 +14,11 @@ class AuthInterceptor(private val tokenManager: TokenManager) : Interceptor {
             .header("Accept", "application/json")
             .apply { if (token != null) header("Authorization", "Bearer $token") }
             .build()
-        return chain.proceed(request)
+        val response = chain.proceed(request)
+        // Un 401 de una petición autenticada invalida la sesión local; Navigation 3 observa el token.
+        if (response.code == 401 && !token.isNullOrBlank()) {
+            runBlocking { tokenManager.clear() }
+        }
+        return response
     }
 }

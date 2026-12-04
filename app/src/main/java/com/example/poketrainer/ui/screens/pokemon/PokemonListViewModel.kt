@@ -28,6 +28,11 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
     // Eventos de una sola vez (Snackbar)
     private val _messages = MutableSharedFlow<String>()
     val messages: SharedFlow<String> = _messages.asSharedFlow()
+    private var currentPage = 1
+    private var lastPage = 1
+    private val _isLoadingMore = MutableStateFlow(false)
+    val isLoadingMore: StateFlow<Boolean> = _isLoadingMore.asStateFlow()
+    val hasMore: Boolean get() = currentPage < lastPage
 
     init {
         load()
@@ -47,7 +52,11 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
         viewModelScope.launch {
             _uiState.value = UiState.Loading
             _uiState.value = when (val result = repository.getMyPokemon()) {
-                is ApiResult.Success -> UiState.Success(result.data.data)
+                is ApiResult.Success -> {
+                    currentPage = result.data.meta.current_page
+                    lastPage = result.data.meta.last_page
+                    UiState.Success(result.data.data)
+                }
                 is ApiResult.Error -> UiState.Error(result.message, result.code)
             }
         }
@@ -55,6 +64,23 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
 
     fun retry(){
         load()
+    }
+
+    fun loadNextPage() {
+        if (_isLoadingMore.value || !hasMore) return
+        viewModelScope.launch {
+            _isLoadingMore.value = true
+            when (val result = repository.getMyPokemon(currentPage + 1)) {
+                is ApiResult.Success -> {
+                    currentPage = result.data.meta.current_page
+                    lastPage = result.data.meta.last_page
+                    val loaded = (_uiState.value as? UiState.Success<List<PokemonDto>>)?.data.orEmpty()
+                    _uiState.value = UiState.Success((loaded + result.data.data).distinctBy { it.id })
+                }
+                is ApiResult.Error -> _messages.emit(result.message)
+            }
+            _isLoadingMore.value = false
+        }
     }
 
     fun release(pokemon: PokemonDto) {
@@ -72,11 +98,12 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
     }
 
     companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PokeTrainerApp
-                PokemonListViewModel(app.container.pokemonRepository)
+        fun factory(repository: PokemonRepository): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    if (modelClass.isAssignableFrom(PokemonListViewModel::class.java)) PokemonListViewModel(repository) as T
+                    else throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
             }
-        }
     }
 }

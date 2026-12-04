@@ -16,7 +16,8 @@ data class PokemonDto (
     val tipo: String,
     val nivel: Int,
     val sprite_url: String?,
-    val trainer: TrainerDto? = null
+    val trainer: TrainerDto? = null,
+    val created_at: String? = null
 ) {
     val tipos: List<String> get() = tipo.split(",").map { it.trim() }.filter { it.isNotEmpty() }
 }

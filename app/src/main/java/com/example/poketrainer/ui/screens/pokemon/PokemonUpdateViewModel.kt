@@ -128,7 +128,9 @@ class PokemonUpdateViewModel(
                         tipo = result.data.tipo,
                         nivel = result.data.nivel,
                         original = result.data,
-                        isSaving = false
+                        isSaving = false,
+                        savedPokemonId = result.data.id,
+                        savedPokemonName = result.data.nombre
                     )
                 }
 

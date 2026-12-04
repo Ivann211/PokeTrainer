@@ -8,6 +8,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.poketrainer.R
 
 @Composable
 fun LevelBadge(
@@ -20,7 +22,7 @@ fun LevelBadge(
         color = MaterialTheme.colorScheme.tertiaryContainer
     ) {
         Text(
-            text = "Nv. $level",
+            text = stringResource(R.string.pokemon_level_badge, level),
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(
                 horizontal = 10.dp,

@@ -1,179 +1,163 @@
 package com.example.poketrainer.ui.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
+import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.poketrainer.di.AppContainer
-import com.example.poketrainer.ui.pokemon.PokemonUpdateScreen
+import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
+import com.example.poketrainer.ui.screens.auth.LoginRoute
+import com.example.poketrainer.ui.screens.auth.LoginViewModel
+import com.example.poketrainer.ui.screens.auth.RegisterRoute
+import com.example.poketrainer.ui.screens.auth.RegisterViewModel
+import com.example.poketrainer.ui.screens.pokemon.CreatePokemonScreen
+import com.example.poketrainer.ui.screens.pokemon.PokemonCreateViewModel
 import com.example.poketrainer.ui.screens.pokemon.PokemonDetailScreen
 import com.example.poketrainer.ui.screens.pokemon.PokemonDetailViewModel
+import com.example.poketrainer.ui.screens.pokemon.PokemonListScreen
+import com.example.poketrainer.ui.screens.pokemon.PokemonListViewModel
+import com.example.poketrainer.ui.screens.pokemon.PokemonUpdateScreen
 import com.example.poketrainer.ui.screens.pokemon.PokemonUpdateViewModel
 import com.example.poketrainer.ui.screens.profile.ProfileScreen
 import com.example.poketrainer.ui.screens.profile.ProfileViewModel
+import com.example.poketrainer.ui.screens.splash.SplashRoute
+import com.example.poketrainer.ui.screens.splash.SplashViewModel
 import com.example.poketrainer.ui.screens.trainers.TrainerDetailViewModel
 import com.example.poketrainer.ui.screens.trainers.TrainersScreen
 import com.example.poketrainer.ui.screens.trainers.TrainersViewModel
-import com.example.poketrainer.ui.trainers.TrainerDetailScreen
+import com.example.poketrainer.ui.screens.trainers.TrainerDetailScreen
 
 @Composable
 fun PokeTrainerNavigation(appContainer: AppContainer) {
-
     val backStack = rememberNavBackStack(Splash)
-    val navigator = remember(backStack) {
-        Navigator(backStack)
+    val navigator = remember(backStack) { Navigator(backStack) }
+    val loggedIn by appContainer.authRepository.isLoggedIn.collectAsStateWithLifecycle(initialValue = false)
+    val current = backStack.lastOrNull()
+
+    LaunchedEffect(loggedIn, current) {
+        if (!loggedIn && current !in setOf(Splash, Login, Register)) navigator.replaceAll(Login)
     }
 
-    NavDisplay(
-        backStack = backStack,
-        onBack = { navigator.goBack() },
-        entryProvider = entryProvider {
+    val selectedTab = when (current) {
+        Trainers -> TopLevelDestination.TRAINERS
+        Profile -> TopLevelDestination.PROFILE
+        MyPokemon -> TopLevelDestination.TEAM
+        else -> null
+    }
 
-            //Los placeholder están por mientras, despés los cambiamos por la pantalla real
-            entry<Splash> {
-                PlaceholderScreen("Splash")
-            }
-
-            entry<Login> {
-                PlaceholderScreen("Login")
-            }
-
-            entry<Register> {
-                PlaceholderScreen("Registro")
-            }
-
-            entry<MyPokemon> {
-                PlaceholderScreen("Mi equipo")
-            }
-
-            entry<CreatePokemon> {
-                PlaceholderScreen("Crear Pokémon")
-            }
-
-            entry<PokemonDetail> { key ->
-                val viewModel: PokemonDetailViewModel = viewModel(
-                    factory = PokemonDetailViewModel.factory(
-                        pokemonId = key.id,
-                        repository = appContainer.pokemonRepository,
-                        tokenManager = appContainer.tokenManager
-                    )
-                )
-
-                val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-                PokemonDetailScreen(
-                    state = state,
-                    onBack = { navigator.goBack() },
-                    onRetry = viewModel::loadPokemon,
-                    onEdit = { pokemonId ->
-                        navigator.navigate(EditPokemon(id = pokemonId))
-                    },
-                    onRelease = {
-                        viewModel.releasePokemon()
-                        navigator.goBack()
-                    }
-                )
-            }
-
-            entry<EditPokemon> { key ->
-                val viewModel: PokemonUpdateViewModel = viewModel(
-                    factory = PokemonUpdateViewModel.factory(
-                        pokemonId = key.id,
-                        repository = appContainer.pokemonRepository
-                    )
-                )
-
-                val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-                PokemonUpdateScreen(
-                    state = state,
-                    onNombreChange = viewModel::onNombreChange,
-                    onTipoChange = viewModel::onTipoChange,
-                    onNivelChange = viewModel::onNivelChange,
-                    onSave = viewModel::saveChanges,
-                    onBack = { navigator.goBack() }
-                )
-            }
-
-            entry<Trainers> {
-                val viewModel: TrainersViewModel = viewModel(
-                    factory = TrainersViewModel.factory(
-                        repository = appContainer.trainerRepository
-                    )
-                )
-                val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-                TrainersScreen(
-                    state = state,
-                    onQueryChange = viewModel::onQueryChange,
-                    onRefresh = viewModel::refresh,
-                    onTrainerClick = { trainerId ->
-                        navigator.navigate(TrainerDetail(id = trainerId))
-                    }
-                )
-            }
-
-            entry<TrainerDetail> { key ->
-                val viewModel: TrainerDetailViewModel = viewModel(
-                    factory = TrainerDetailViewModel.factory(
-                        trainerId = key.id,
-                        repository = appContainer.trainerRepository,
-                        tokenManager = appContainer.tokenManager
-                    )
-                )
-                val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-                TrainerDetailScreen(
-                    state = state,
-                    onBack = { navigator.goBack() },
-                    onRetry = viewModel::loadTrainer,
-                    onEditProfile = {
-                        navigator.navigate(Profile)
-                    },
-                    onPokemonClick = { pokemonId ->
-                        navigator.navigate(PokemonDetail(id = pokemonId))
-                    }
-                )
-            }
-
-            entry<Profile> {
-                val viewModel: ProfileViewModel = viewModel(
-                    factory = ProfileViewModel.factory(
-                        repository = appContainer.trainerRepository,
-                        tokenManager = appContainer.tokenManager
-                    )
-                )
-                val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-                ProfileScreen(
-                    state = state,
-                    onNameChange = viewModel::onNameChange,
-                    onEmailChange = viewModel::onEmailChange,
-                    onRegionChange = viewModel::onRegionChange,
-                    onSave = viewModel::saveChanges,
-                    onLogout = viewModel::logout,
-                    onDeleteAccount = viewModel::deleteAccount
-                )
+    Scaffold(
+        bottomBar = {
+            if (loggedIn && selectedTab != null) {
+                PokeTrainerNavigationBar(selected = selectedTab) { navigator.switchTab(it) }
             }
         }
-    )
-}
-
-@Composable
-private fun PlaceholderScreen(title: String) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = title)
+    ) { contentPadding ->
+        NavDisplay(
+            backStack = backStack,
+            onBack = { navigator.goBack() },
+            entryDecorators = listOf(rememberViewModelStoreNavEntryDecorator()),
+            modifier = androidx.compose.ui.Modifier.padding(contentPadding),
+            entryProvider = entryProvider {
+                entry<Splash> {
+                    val vm: SplashViewModel = viewModel(factory = SplashViewModel.factory(appContainer.authRepository))
+                    SplashRoute(vm, onLogin = { navigator.replaceAll(Login) }, onMyPokemon = { navigator.replaceAll(MyPokemon) })
+                }
+                entry<Login> {
+                    val vm: LoginViewModel = viewModel(factory = LoginViewModel.factory(appContainer.authRepository))
+                    LoginRoute(vm, onRegisterClick = { navigator.navigate(Register) }, onLoginSuccess = { navigator.replaceAll(MyPokemon) })
+                }
+                entry<Register> {
+                    val vm: RegisterViewModel = viewModel(factory = RegisterViewModel.factory(appContainer.authRepository))
+                    RegisterRoute(vm, onLoginClick = { navigator.goBack() }, onRegisterSuccess = { navigator.replaceAll(MyPokemon) })
+                }
+                entry<MyPokemon> {
+                    val vm: PokemonListViewModel = viewModel(factory = PokemonListViewModel.factory(appContainer.pokemonRepository))
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    val isLoadingMore by vm.isLoadingMore.collectAsStateWithLifecycle()
+                    PokemonListScreen(
+                        state = state,
+                        messages = vm.messages,
+                        onPokemonClick = { navigator.navigate(PokemonDetail(it)) },
+                        onAddClick = { navigator.navigate(CreatePokemon) },
+                        onRefresh = vm::load,
+                        onRelease = vm::release,
+                        hasMore = vm.hasMore,
+                        isLoadingMore = isLoadingMore,
+                        onLoadMore = vm::loadNextPage
+                    )
+                }
+                entry<CreatePokemon> {
+                    val vm: PokemonCreateViewModel = viewModel(factory = PokemonCreateViewModel.factory(appContainer.pokemonRepository))
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    CreatePokemonScreen(
+                        state = state,
+                        onNombreChange = vm::onNombreChange,
+                        onTipoChange = vm::onTipoChange,
+                        onNivelChange = vm::onNivelChange,
+                        onCreate = vm::create,
+                        onBack = { navigator.goBack() },
+                        onCreated = { id ->
+                            val notice = if (state.typeUpdated) {
+                                context.getString(com.example.poketrainer.R.string.pokemon_capture_type_updated, state.savedPokemonName)
+                            } else {
+                                context.getString(com.example.poketrainer.R.string.pokemon_capture_success, state.savedPokemonName)
+                            }
+                            navigator.replaceAll(MyPokemon)
+                            navigator.navigate(PokemonDetail(id, notice))
+                        }
+                    )
+                }
+                entry<PokemonDetail> { key ->
+                    val vm: PokemonDetailViewModel = viewModel(factory = PokemonDetailViewModel.factory(key.id, appContainer.pokemonRepository, appContainer.tokenManager))
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    val messages = vm.messages
+                    LaunchedEffect(vm) {
+                        vm.released.collect { navigator.replaceAll(MyPokemon) }
+                    }
+                    PokemonDetailScreen(
+                        state = state,
+                        onBack = { navigator.goBack() },
+                        onRetry = vm::loadPokemon,
+                        onEdit = { navigator.navigate(EditPokemon(it)) },
+                        onRelease = vm::releasePokemon,
+                        onTrainerClick = { navigator.navigate(TrainerDetail(it)) },
+                        messages = messages,
+                        initialMessage = key.notice
+                    )
+                }
+                entry<EditPokemon> { key ->
+                    val vm: PokemonUpdateViewModel = viewModel(factory = PokemonUpdateViewModel.factory(key.id, appContainer.pokemonRepository))
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    LaunchedEffect(state.savedPokemonId) { if (state.savedPokemonId != null) navigator.goBack() }
+                    PokemonUpdateScreen(state, vm::onNombreChange, vm::onTipoChange, vm::onNivelChange, vm::saveChanges, { navigator.goBack() })
+                }
+                entry<Trainers> {
+                    val vm: TrainersViewModel = viewModel(factory = TrainersViewModel.factory(appContainer.trainerRepository))
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    val trainerId by appContainer.tokenManager.trainerId.collectAsStateWithLifecycle(initialValue = null)
+                    TrainersScreen(state, vm::onQueryChange, vm::refresh, { navigator.navigate(TrainerDetail(it)) }, trainerId, vm::loadNextPage)
+                }
+                entry<TrainerDetail> { key ->
+                    val vm: TrainerDetailViewModel = viewModel(factory = TrainerDetailViewModel.factory(key.id, appContainer.trainerRepository, appContainer.tokenManager))
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    TrainerDetailScreen(state, { navigator.goBack() }, vm::loadTrainer, { navigator.switchTab(TopLevelDestination.PROFILE) }, { navigator.navigate(PokemonDetail(it)) })
+                }
+                entry<Profile> {
+                    val vm: ProfileViewModel = viewModel(factory = ProfileViewModel.factory(appContainer.trainerRepository, appContainer.tokenManager, appContainer.authRepository))
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    LaunchedEffect(state.sessionClosed) { if (state.sessionClosed) navigator.replaceAll(Login) }
+                    ProfileScreen(state, vm::onNameChange, vm::onEmailChange, vm::onRegionChange, vm::saveChanges, vm::logout, vm::deleteAccount)
+                }
+            }
+        )
     }
 }

@@ -1,11 +1,11 @@
-package com.example.compose
+package com.example.poketrainer.ui.theme
 import androidx.compose.ui.graphics.Color
 
-val primaryLight = Color(0xFF904A44)
+val primaryLight = Color(0xFFC62828)
 val onPrimaryLight = Color(0xFFFFFFFF)
 val primaryContainerLight = Color(0xFFFFDAD6)
 val onPrimaryContainerLight = Color(0xFF73332E)
-val secondaryLight = Color(0xFF775653)
+val secondaryLight = Color(0xFF1E3A8A)
 val onSecondaryLight = Color(0xFFFFFFFF)
 val secondaryContainerLight = Color(0xFFFFDAD6)
 val onSecondaryContainerLight = Color(0xFF5D3F3C)

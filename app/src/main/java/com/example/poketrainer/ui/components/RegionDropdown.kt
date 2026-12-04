@@ -15,6 +15,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.example.poketrainer.R
 
 private val regions = listOf(
     "Kanto",
@@ -46,8 +48,8 @@ fun RegionDropdown(
             value = selectedRegion,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Región") },
-            placeholder = { Text("Selecciona tu región") },
+            label = { Text(stringResource(R.string.common_region)) },
+            placeholder = { Text(stringResource(R.string.region_select)) },
             trailingIcon = {
                 ExposedDropdownMenuDefaults.TrailingIcon(
                     expanded = expanded

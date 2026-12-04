@@ -82,6 +82,26 @@ class TrainersViewModel(
         }
     }
 
+    fun loadNextPage() {
+        val state = _uiState.value
+        if (state.isLoadingMore || state.currentPage >= state.lastPage) return
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoadingMore = true)
+            when (val result = trainerRepository.getTrainers(page = state.currentPage + 1)) {
+                is ApiResult.Success -> {
+                    val page = result.data
+                    _uiState.value = _uiState.value.copy(
+                        trainers = (_uiState.value.trainers + page.data).distinctBy { it.id },
+                        currentPage = page.meta.current_page,
+                        lastPage = page.meta.last_page,
+                        isLoadingMore = false
+                    )
+                }
+                is ApiResult.Error -> _uiState.value = _uiState.value.copy(isLoadingMore = false, errorMessage = result.message)
+            }
+        }
+    }
+
     fun onQueryChange(value: String) {
         _uiState.value = _uiState.value.copy(query = value)
     }

@@ -20,6 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
+import com.example.poketrainer.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.poketrainer.ui.components.PasswordField
 
@@ -39,14 +42,14 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "¡Bienvenido a PokéTrainer!",
+            text = stringResource(R.string.login_welcome),
             style = MaterialTheme.typography.headlineMedium
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Inicia sesión para continuar",
+            text = stringResource(R.string.login_subtitle),
             style = MaterialTheme.typography.bodyMedium
         )
 
@@ -56,7 +59,7 @@ fun LoginScreen(
             value = state.email,
             onValueChange = onEmailChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Correo electrónico") },
+            label = { Text(stringResource(R.string.common_email)) },
             singleLine = true,
             isError = state.fieldErrors.containsKey("email"),
             keyboardOptions = KeyboardOptions(
@@ -77,7 +80,7 @@ fun LoginScreen(
         PasswordField(
             value = state.password,
             onValueChange = onPasswordChange,
-            label = "Contraseña",
+            label = stringResource(R.string.common_password),
             errorMessage = state.fieldErrors["password"]
         )
 
@@ -100,9 +103,9 @@ fun LoginScreen(
         ) {
             Text(
                 text = if (state.isLoading) {
-                    "Iniciando sesión..."
+                    stringResource(R.string.login_loading)
                 } else {
-                    "Iniciar sesión"
+                    stringResource(R.string.login_button)
                 }
             )
         }
@@ -113,7 +116,7 @@ fun LoginScreen(
             onClick = onRegisterClick,
             enabled = !state.isLoading
         ) {
-            Text("¿No tienes cuenta? Regístrate")
+            Text(stringResource(R.string.login_register_prompt))
         }
     }
 }
@@ -140,4 +143,10 @@ fun LoginRoute(
         onLoginClick = viewModel::login,
         onRegisterClick = onRegisterClick
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun LoginScreenPreview() {
+    LoginScreen(LoginUiState(), {}, {}, {}, {})
 }

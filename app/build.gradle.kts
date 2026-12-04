@@ -8,12 +8,12 @@ android {
     namespace = "com.example.poketrainer"
 
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
         applicationId = "com.example.poketrainer"
-        minSdk = 34
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -77,7 +77,6 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
-    implementation(libs.play.services.cast.framework)
     // Kotlin Serialization
     implementation(libs.kotlinx.serialization.core)
     // Retrofit, Gson y OkHttp

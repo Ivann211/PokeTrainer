@@ -14,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.poketrainer.R
 
 @Composable
 fun ErrorView(
@@ -46,7 +48,7 @@ fun ErrorView(
             modifier = Modifier.padding(top = 16.dp)
         ) {
             Text(
-                text = if (isNotFound) "Volver" else "Reintentar"
+                text = stringResource(if (isNotFound) R.string.common_back else R.string.common_retry)
             )
         }
     }

@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.SubcomposeAsyncImage
+import androidx.compose.ui.res.stringResource
+import com.example.poketrainer.R
 
 @Composable
 fun PokemonSprite(
@@ -22,7 +24,7 @@ fun PokemonSprite(
     } else {
         SubcomposeAsyncImage(
             model = spriteUrl,
-            contentDescription = "Imagen del Pokémon",
+            contentDescription = stringResource(R.string.pokemon_image_description),
             modifier = modifier,
             contentScale = ContentScale.Fit,
             loading = {
