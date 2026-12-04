@@ -12,7 +12,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.poketrainer.di.AppContainer
 import com.example.poketrainer.ui.pokemon.PokemonUpdateScreen
@@ -27,11 +26,7 @@ import com.example.poketrainer.ui.screens.trainers.TrainersViewModel
 import com.example.poketrainer.ui.trainers.TrainerDetailScreen
 
 @Composable
-fun PokeTrainerNavigation() {
-    val context = LocalContext.current.applicationContext
-    val appContainer = remember {
-        AppContainer(context)
-    }
+fun PokeTrainerNavigation(appContainer: AppContainer) {
 
     val backStack = rememberNavBackStack(Splash)
     val navigator = remember(backStack) {
