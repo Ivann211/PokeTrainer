@@ -1,24 +1,36 @@
 package com.example.poketrainer.ui.navigation
 
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
 
-class Navigator(
-    val backStack: NavBackStack<NavKey>
-) {
+class Navigator(private val backStack: NavBackStack<NavKey>) {
+
+    val current: NavKey?
+        get() = backStack.lastOrNull()
+
     fun navigate(key: NavKey) {
         backStack.add(key)
     }
 
-    fun goBack() {
+    fun goBack(): Boolean =
         if (backStack.size > 1) {
-            backStack.removeAt(backStack.lastIndex)
-        }
+            backStack.removeLastOrNull()
+            true
+        } else false
+
+    fun replaceTop(key: NavKey) {
+        backStack.removeLastOrNull()
+        backStack.add(key)
     }
 
-    fun navigateToTopLevel(destination: TopLevelDestination) {
+    fun replaceAll(key: NavKey) {
         backStack.clear()
-        backStack.add(destination.key)
+        backStack.add(key)
+    }
+
+    fun switchTab(tab: TopLevelDestination) {
+        backStack.clear()
+        backStack.add(MyPokemon)
+        if (tab.key != MyPokemon) backStack.add(tab.key)
     }
 }
