@@ -4,15 +4,27 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.poketrainer.di.AppContainer
+import com.example.poketrainer.ui.pokemon.PokemonUpdateScreen
+import com.example.poketrainer.ui.screens.pokemon.PokemonUpdateViewModel
 
 @Composable
 fun PokeTrainerNavigation() {
+    val context = LocalContext.current.applicationContext
+    val appContainer = remember {
+        AppContainer(context)
+    }
+
     val backStack = rememberNavBackStack(Splash)
     val navigator = remember(backStack) {
         Navigator(backStack)
@@ -49,7 +61,23 @@ fun PokeTrainerNavigation() {
             }
 
             entry<EditPokemon> { key ->
-                PlaceholderScreen("Editar Pokémon: ${key.id}")
+                val viewModel: PokemonUpdateViewModel = viewModel(
+                    factory = PokemonUpdateViewModel.factory(
+                        pokemonId = key.id,
+                        repository = appContainer.pokemonRepository
+                    )
+                )
+
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+                PokemonUpdateScreen(
+                    state = state,
+                    onNombreChange = viewModel::onNombreChange,
+                    onTipoChange = viewModel::onTipoChange,
+                    onNivelChange = viewModel::onNivelChange,
+                    onSave = viewModel::saveChanges,
+                    onBack = { navigator.goBack() }
+                )
             }
 
             entry<Trainers> {
@@ -61,7 +89,7 @@ fun PokeTrainerNavigation() {
             }
 
             entry<Profile> {
-                PlaceholderScreen("Perfil")
+
             }
         }
     )

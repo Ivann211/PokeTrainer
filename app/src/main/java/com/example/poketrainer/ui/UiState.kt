@@ -1,5 +1,6 @@
 package com.example.poketrainer.ui
 
+import com.example.poketrainer.data.remote.dto.PokemonDto
 import com.example.poketrainer.data.remote.dto.TrainerDto
 
 sealed interface UiState<out T> {
@@ -7,6 +8,18 @@ sealed interface UiState<out T> {
     data class Success<T>(val data: T) : UiState<T>
     data class Error(val message: String, val code: Int? = null) : UiState<Nothing>
 }
+
+data class PokemonFormUiState(
+    val nombre: String = "",
+    val tipo: String = "",
+    val nivel: Int = 5,
+    val original: PokemonDto? = null,
+    val isLoading: Boolean = false,
+    val isSaving: Boolean = false,
+    val errorMessage: String? = null,
+    val fieldErrors: Map<String, String> = emptyMap(),
+    val hasChanges: Boolean = false
+)
 
 data class TrainersUiState(
     val trainers: List<TrainerDto> = emptyList(),
