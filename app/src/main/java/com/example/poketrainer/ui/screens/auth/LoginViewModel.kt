@@ -1,5 +1,6 @@
 package com.example.poketrainer.ui.screens.auth
 
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.poketrainer.data.ApiResult
@@ -113,4 +114,20 @@ class LoginViewModel(
 
         return errors
     }
+
+    companion object {
+        fun factory(
+            authRepository: AuthRepository
+        ): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    if (modelClass.isAssignableFrom(LoginViewModel::class.java)) {
+                        return LoginViewModel(authRepository) as T
+                    }
+                    throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
+                }
+            }
+    }
+
 }
