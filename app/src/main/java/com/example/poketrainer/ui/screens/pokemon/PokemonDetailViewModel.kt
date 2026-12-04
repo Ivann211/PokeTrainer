@@ -26,6 +26,8 @@ class PokemonDetailViewModel(
     val uiState: StateFlow<PokemonDetailUiState> = _uiState.asStateFlow()
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val messages = _messages.asSharedFlow()
+    private val _released = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val released = _released.asSharedFlow()
 
     init {
         loadPokemon()
@@ -84,9 +86,9 @@ class PokemonDetailViewModel(
             when (val result = pokemonRepository.delete(pokemonId)) {
                 is ApiResult.Success -> {
                     _uiState.value = _uiState.value.copy(
-                        isDeleting = false,
-                        pokemon = null
+                        isDeleting = false
                     )
+                    _released.emit(Unit)
                 }
 
                 is ApiResult.Error -> {

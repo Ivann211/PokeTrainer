@@ -88,4 +88,6 @@
     <string name="pokemon_level_down_one">−1</string>
     <string name="pokemon_level_up_one">+1</string>
     <string name="pokemon_level_up_five">+5</string>
+    <string name="pokemon_capture_success">¡Capturaste a %1$s!</string>
+    <string name="pokemon_capture_type_updated">¡Capturaste a %1$s! Tipo actualizado desde PokéAPI.</string>
 </resources>

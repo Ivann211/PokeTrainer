@@ -97,6 +97,7 @@ fun PokeTrainerNavigation(appContainer: AppContainer) {
                 entry<CreatePokemon> {
                     val vm: PokemonCreateViewModel = viewModel(factory = PokemonCreateViewModel.factory(appContainer.pokemonRepository))
                     val state by vm.uiState.collectAsStateWithLifecycle()
+                    val context = androidx.compose.ui.platform.LocalContext.current
                     CreatePokemonScreen(
                         state = state,
                         onNombreChange = vm::onNombreChange,
@@ -104,15 +105,23 @@ fun PokeTrainerNavigation(appContainer: AppContainer) {
                         onNivelChange = vm::onNivelChange,
                         onCreate = vm::create,
                         onBack = { navigator.goBack() },
-                        onCreated = { id -> navigator.replaceTop(PokemonDetail(id)) }
+                        onCreated = { id ->
+                            val notice = if (state.typeUpdated) {
+                                context.getString(com.example.poketrainer.R.string.pokemon_capture_type_updated, state.savedPokemonName)
+                            } else {
+                                context.getString(com.example.poketrainer.R.string.pokemon_capture_success, state.savedPokemonName)
+                            }
+                            navigator.replaceAll(MyPokemon)
+                            navigator.navigate(PokemonDetail(id, notice))
+                        }
                     )
                 }
                 entry<PokemonDetail> { key ->
                     val vm: PokemonDetailViewModel = viewModel(factory = PokemonDetailViewModel.factory(key.id, appContainer.pokemonRepository, appContainer.tokenManager))
                     val state by vm.uiState.collectAsStateWithLifecycle()
                     val messages = vm.messages
-                    LaunchedEffect(state.pokemon, state.isLoading, state.isDeleting, state.errorMessage) {
-                        if (!state.isLoading && !state.isDeleting && state.pokemon == null && state.errorMessage == null) navigator.goBack()
+                    LaunchedEffect(vm) {
+                        vm.released.collect { navigator.replaceAll(MyPokemon) }
                     }
                     PokemonDetailScreen(
                         state = state,
@@ -121,7 +130,8 @@ fun PokeTrainerNavigation(appContainer: AppContainer) {
                         onEdit = { navigator.navigate(EditPokemon(it)) },
                         onRelease = vm::releasePokemon,
                         onTrainerClick = { navigator.navigate(TrainerDetail(it)) },
-                        messages = messages
+                        messages = messages,
+                        initialMessage = key.notice
                     )
                 }
                 entry<EditPokemon> { key ->

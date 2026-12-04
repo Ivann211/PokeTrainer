@@ -59,11 +59,13 @@ fun PokemonDetailScreen(
     onEdit: (Int) -> Unit,
     onRelease: () -> Unit,
     onTrainerClick: (Int) -> Unit,
-    messages: SharedFlow<String>
+    messages: SharedFlow<String>,
+    initialMessage: String? = null
 ) {
     var showReleaseDialog by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(messages) { messages.collect { snackbar.showSnackbar(it) } }
+    LaunchedEffect(initialMessage) { initialMessage?.let { snackbar.showSnackbar(it) } }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },

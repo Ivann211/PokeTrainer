@@ -19,7 +19,7 @@ data object MyPokemon : NavKey
 data object CreatePokemon : NavKey
 
 @Serializable
-data class PokemonDetail(val id: Int) : NavKey
+data class PokemonDetail(val id: Int, val notice: String? = null) : NavKey
 
 @Serializable
 data class EditPokemon(val id: Int) : NavKey
