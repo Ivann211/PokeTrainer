@@ -8,7 +8,6 @@ sealed interface UiState<out T> {
     data class Error(val message: String, val code: Int? = null) : UiState<Nothing>
 }
 
-
 data class TrainersUiState(
     val trainers: List<TrainerDto> = emptyList(),
     val isLoading: Boolean = false,
