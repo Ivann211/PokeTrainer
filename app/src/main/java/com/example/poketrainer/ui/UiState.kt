@@ -9,6 +9,14 @@ sealed interface UiState<out T> {
     data class Error(val message: String, val code: Int? = null) : UiState<Nothing>
 }
 
+data class PokemonDetailUiState(
+    val pokemon: PokemonDto? = null,
+    val isLoading: Boolean = true,
+    val errorMessage: String? = null,
+    val isOwner: Boolean = false,
+    val isDeleting: Boolean = false
+)
+
 data class PokemonFormUiState(
     val nombre: String = "",
     val tipo: String = "",

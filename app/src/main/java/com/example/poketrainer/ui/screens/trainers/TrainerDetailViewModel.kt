@@ -1,6 +1,7 @@
 package com.example.poketrainer.ui.screens.trainers
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.poketrainer.data.ApiResult
 import com.example.poketrainer.data.local.TokenManager
@@ -53,5 +54,25 @@ class TrainerDetailViewModel(
                 }
             }
         }
+    }
+    companion object {
+        fun factory(
+            trainerId: Int,
+            repository: TrainerRepository,
+            tokenManager: TokenManager
+        ): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    if (modelClass.isAssignableFrom(TrainerDetailViewModel::class.java)) {
+                        return TrainerDetailViewModel(
+                            trainerId,
+                            repository,
+                            tokenManager
+                        ) as T
+                    }
+                    throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
+                }
+            }
     }
 }
