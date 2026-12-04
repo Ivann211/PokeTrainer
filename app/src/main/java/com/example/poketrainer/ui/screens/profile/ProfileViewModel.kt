@@ -7,6 +7,7 @@ import com.example.poketrainer.data.local.TokenManager
 import com.example.poketrainer.data.remote.dto.TrainerDto
 import com.example.poketrainer.data.remote.dto.UpdateTrainerRequest
 import com.example.poketrainer.data.repository.TrainerRepository
+import com.example.poketrainer.ui.ProfileUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
