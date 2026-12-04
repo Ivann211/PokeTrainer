@@ -6,12 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.example.poketrainer.R
 import com.example.poketrainer.di.AppContainer
 import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
 import com.example.poketrainer.ui.screens.auth.LoginRoute
@@ -98,6 +100,14 @@ fun PokeTrainerNavigation(appContainer: AppContainer) {
                     val vm: PokemonCreateViewModel = viewModel(factory = PokemonCreateViewModel.factory(appContainer.pokemonRepository))
                     val state by vm.uiState.collectAsStateWithLifecycle()
                     val context = androidx.compose.ui.platform.LocalContext.current
+                    val captureNotice = stringResource(
+                        if (state.typeUpdated) {
+                            R.string.pokemon_capture_type_updated
+                        } else {
+                            R.string.pokemon_capture_success
+                        },
+                        state.savedPokemonName
+                    )
                     CreatePokemonScreen(
                         state = state,
                         onNombreChange = vm::onNombreChange,
@@ -106,13 +116,8 @@ fun PokeTrainerNavigation(appContainer: AppContainer) {
                         onCreate = vm::create,
                         onBack = { navigator.goBack() },
                         onCreated = { id ->
-                            val notice = if (state.typeUpdated) {
-                                context.getString(com.example.poketrainer.R.string.pokemon_capture_type_updated, state.savedPokemonName)
-                            } else {
-                                context.getString(com.example.poketrainer.R.string.pokemon_capture_success, state.savedPokemonName)
-                            }
                             navigator.replaceAll(MyPokemon)
-                            navigator.navigate(PokemonDetail(id, notice))
+                            navigator.navigate(PokemonDetail(id, captureNotice))
                         }
                     )
                 }
