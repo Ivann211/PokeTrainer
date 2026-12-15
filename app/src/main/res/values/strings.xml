@@ -6,6 +6,7 @@
     <string name="nav_profile">Perfil</string>
     <string name="team_title">Mi equipo</string>
     <string name="pokemon_captured_count">%1$d Pokémon capturados</string>
+    <string name="pokemon_visible_count">%1$d de %2$d Pokémon</string>
     <string name="capture_pokemon">Capturar Pokémon</string>
     <string name="capture_button">Capturar</string>
     <string name="pokemon_name">Nombre</string>
@@ -81,6 +82,14 @@
     <string name="pokemon_level_badge">Nv. %1$d</string>
     <string name="team_empty">Aún no has capturado ningún Pokémon</string>
     <string name="team_empty_action">Capturar mi primer Pokémon</string>
+    <string name="team_search">Buscar por nombre o tipo</string>
+    <string name="team_search_clear">Limpiar búsqueda</string>
+    <string name="team_search_no_results">No se encontraron Pokémon para «%1$s».</string>
+    <string name="team_sort">Ordenar por</string>
+    <string name="team_sort_original">Orden original</string>
+    <string name="team_sort_name">Nombre A-Z</string>
+    <string name="team_sort_level_high_to_low">Nivel: mayor a menor</string>
+    <string name="team_sort_level_low_to_high">Nivel: menor a mayor</string>
     <string name="register_confirm_password">Confirmar contraseña</string>
     <string name="register_loading">Registrando…</string>
     <string name="pokemon_image_description">Imagen del Pokémon</string>

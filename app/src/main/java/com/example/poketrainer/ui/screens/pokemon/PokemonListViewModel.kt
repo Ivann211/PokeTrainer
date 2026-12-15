@@ -25,6 +25,12 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
     private val _uiState = MutableStateFlow<UiState<List<PokemonDto>>>(UiState.Loading)
     val uiState: StateFlow<UiState<List<PokemonDto>>> = _uiState.asStateFlow()
 
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    private val _sortOption = MutableStateFlow(PokemonSortOption.ORIGINAL_ORDER)
+    val sortOption: StateFlow<PokemonSortOption> = _sortOption.asStateFlow()
+
     // Eventos de una sola vez (Snackbar)
     private val _messages = MutableSharedFlow<String>()
     val messages: SharedFlow<String> = _messages.asSharedFlow()
@@ -33,6 +39,14 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
     private val _isLoadingMore = MutableStateFlow(false)
     val isLoadingMore: StateFlow<Boolean> = _isLoadingMore.asStateFlow()
     val hasMore: Boolean get() = currentPage < lastPage
+
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query
+    }
+
+    fun onSortOptionChange(option: PokemonSortOption) {
+        _sortOption.value = option
+    }
 
     init {
         load()
