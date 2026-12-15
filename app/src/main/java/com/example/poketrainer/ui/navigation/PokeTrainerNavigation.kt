@@ -84,6 +84,8 @@ fun PokeTrainerNavigation(appContainer: AppContainer) {
                     val vm: PokemonListViewModel = viewModel(factory = PokemonListViewModel.factory(appContainer.pokemonRepository))
                     val state by vm.uiState.collectAsStateWithLifecycle()
                     val isLoadingMore by vm.isLoadingMore.collectAsStateWithLifecycle()
+                    val searchQuery by vm.searchQuery.collectAsStateWithLifecycle()
+                    val sortOption by vm.sortOption.collectAsStateWithLifecycle()
                     PokemonListScreen(
                         state = state,
                         messages = vm.messages,
@@ -93,7 +95,12 @@ fun PokeTrainerNavigation(appContainer: AppContainer) {
                         onRelease = vm::release,
                         hasMore = vm.hasMore,
                         isLoadingMore = isLoadingMore,
-                        onLoadMore = vm::loadNextPage
+                        onLoadMore = vm::loadNextPage,
+                        searchQuery = searchQuery,
+                        sortOption = sortOption,
+                        onSearchQueryChange = vm::onSearchQueryChange,
+                        onClearSearch = vm::clearSearch,
+                        onSortOptionChange = vm::onSortOptionChange
                     )
                 }
                 entry<CreatePokemon> {

@@ -34,6 +34,24 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
     val isLoadingMore: StateFlow<Boolean> = _isLoadingMore.asStateFlow()
     val hasMore: Boolean get() = currentPage < lastPage
 
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    private val _sortOption = MutableStateFlow(PokemonSortOption.ORIGINAL)
+    val sortOption: StateFlow<PokemonSortOption> = _sortOption.asStateFlow()
+
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query
+    }
+
+    fun clearSearch() {
+        _searchQuery.value = ""
+    }
+
+    fun onSortOptionChange(option: PokemonSortOption) {
+        _sortOption.value = option
+    }
+
     init {
         load()
         // Navigation 3 conserva este ViewModel mientras MyPokemon siga en el back stack.
