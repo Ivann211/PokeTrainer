@@ -90,4 +90,12 @@
     <string name="pokemon_level_up_five">+5</string>
     <string name="pokemon_capture_success">¡Capturaste a %1$s!</string>
     <string name="pokemon_capture_type_updated">¡Capturaste a %1$s! Tipo actualizado desde PokéAPI.</string>
+    <string name="team_search_label">Buscar por nombre o tipo</string>
+    <string name="team_search_clear">Limpiar búsqueda</string>
+    <string name="team_search_count">Mostrando %1$d de %2$d Pokémon</string>
+    <string name="team_search_empty">No se encontraron Pokémon que coincidan con tu búsqueda</string>
+    <string name="team_sort_original">Orden original</string>
+    <string name="team_sort_name">Nombre A-Z</string>
+    <string name="team_sort_level_desc">Nivel: mayor a menor</string>
+    <string name="team_sort_level_asc">Nivel: menor a mayor</string>
 </resources>
